@@ -1,0 +1,393 @@
+openapi: 3.0.3
+
+info:
+  title: EV Charging Stations API
+  description: API для работы со станциями зарядки электромобилей
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:8080/api
+    description: Локальный сервер
+
+tags:
+  - name: Stations
+    description: Операции со станциями зарядки
+  - name: Connectors
+    description: Операции с зарядными коннекторами
+  - name: Charging
+    description: Управление процессом зарядки
+  - name: Users
+    description: Управление пользователями
+
+paths:
+  /stations:
+    get:
+      tags:
+        - Stations
+      summary: Получить список станций
+      operationId: getStations
+      responses:
+        '200':
+          description: Список станций
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Station'
+        '500':
+          description: Внутренняя ошибка сервера
+
+  /stations/{name}/connectors:
+    get:
+      tags:
+        - Stations
+      summary: Получить типы коннекторов станции
+      operationId: getStationConnectorTypes
+      parameters:
+        - name: name
+          in: path
+          required: true
+          description: Название станции
+          schema:
+            type: string
+            example: Станция №1
+      responses:
+        '200':
+          description: Список типов коннекторов
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ConnectorType'
+        '400':
+          description: Некорректное название станции
+        '404':
+          description: Станция не найдена
+          content: 
+            application/json: 
+              schema: 
+                properties: 
+                  message:
+                    type: string
+                    example: "Станция не найдена"
+          
+
+  /stations/{name}/available-count:
+    get:
+      tags:
+        - Stations
+      summary: Получить количество свободных коннекторов
+      operationId: getAvailableConnectorCount
+      parameters:
+        - name: name
+          in: path
+          required: true
+          description: Название станции
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Количество свободных коннекторов
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  availableCount:
+                    type: integer
+                    example: 3
+        '400':
+          description: Некорректное название станции
+        '404':
+          description: Станция не найдена
+          content: 
+            application/json: 
+              schema: 
+                properties: 
+                  message:
+                    type: string
+                    example: "Станция не найдена"
+
+  /stations/{name}/distance:
+    get:
+      tags:
+        - Stations
+      summary: Рассчитать расстояние до станции
+      operationId: getStationDistance
+      parameters:
+        - name: name
+          in: path
+          required: true
+          description: Название станции
+          schema:
+            type: string
+        - name: latitude
+          in: query
+          required: true
+          description: Широта текущего положения
+          schema:
+            type: number
+            format: double
+            example: 56.4667
+        - name: longitude
+          in: query
+          required: true
+          description: Долгота текущего положения
+          schema:
+            type: number
+            format: double
+            example: 84.9644
+      responses:
+        '200':
+          description: Расстояние в метрах
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  distance:
+                    type: number
+                    format: double
+                    example: 1500.5
+        '400':
+          description: Некорректные координаты
+        '404':
+          description: Станция не найдена
+          content: 
+            application/json: 
+              schema: 
+                properties: 
+                  message:
+                    type: string
+                    example: "Станция не найдена"
+
+  /connectors/{number}:
+    get:
+      tags:
+        - Connectors
+      summary: Получить коннектор по номеру
+      operationId: getConnectorByNumber
+      parameters:
+        - name: number
+          in: path
+          required: true
+          description: Номер коннектора
+          schema:
+            type: integer
+            example: 1
+      responses:
+        '200':
+          description: Информация о коннекторе
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Connector'
+        '400':
+          description: Некорректный номер коннектора
+        '404':
+          description: Коннектор не найден
+          content: 
+            application/json: 
+              schema: 
+                properties: 
+                  message:
+                    type: string
+                    example: "Коннектор не найден"
+  
+  /connectors/{number}/start:
+    post:
+      tags:
+        - Charging
+      summary: Начать зарядку
+      operationId: startCharge
+      parameters:
+        - name: number
+          in: path
+          required: true
+          description: Номер коннектора
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Зарядка начата
+        '400':
+          description: Коннектор занят
+          content: 
+            application/json: 
+              schema: 
+                properties: 
+                  message:
+                    type: string
+                    example: "Коннектор занят"
+        '404':
+          description: Коннектор не найден
+          content: 
+            application/json: 
+              schema: 
+                properties: 
+                  message:
+                    type: string
+                    example: "Коннектор не найден"
+        '409':
+          description: Коннектор уже используется
+          content: 
+            application/json: 
+              schema: 
+                properties: 
+                  message:
+                    type: string
+                    example: "Коннектор уже используется"
+        '500':
+          description: Внутренняя ошибка сервера
+
+  /connectors/{number}/stop:
+    post:
+      tags:
+        - Charging
+      summary: Завершить зарядку
+      operationId: stopCharge
+      parameters:
+        - name: number
+          in: path
+          required: true
+          description: Номер коннектора
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Зарядка завершена
+        '404':
+          description: Коннектор не найден
+  /users/:
+    get:
+      tags: 
+        - Users
+      summary: Найти пользователя по Email
+      operationId: findUserByEmail
+      parameters: 
+        - name: email
+          in: query
+          required: true
+          schema: 
+            type: string
+            example: example@example.com
+      responses: 
+        '200':
+          description: Пользователь найден
+          content: 
+            application/json: 
+              schema: 
+                properties: 
+                  finded:
+                    type: boolean
+        '404':
+          description: Пользователь не найдена
+          content: 
+            application/json: 
+              schema: 
+                properties: 
+                  finded:
+                    type: boolean
+                    example: false
+  /users/auth/login:
+    post:
+      tags:
+        - Users
+      summary: Авторизация пользователя
+      requestBody:
+        required: true
+        content: 
+          application/json: 
+            schema:
+              type: object
+              required: 
+                - email
+                - password
+              properties: 
+                email:
+                  type: string
+                  format: email
+                  example: example@example.com
+                password:
+                  type: string
+                  format: password
+                  example: password123
+      responses: 
+        '200':
+          description: Успешная авторизация
+        '401':
+          description: Неверный логин или пароль
+        '404':
+          description: Пользователь не найден
+
+components:
+  schemas:
+    Station:
+      type: object
+      properties:
+        name:
+          type: string
+          example: Станция №1
+        position:
+          $ref: '#/components/schemas/Position'
+        connectors:
+          type: array
+          items:
+            $ref: '#/components/schemas/Connector'
+
+    Position:
+      type: object
+      properties:
+        latitude:
+          type: number
+          format: double
+          example: 56.4667
+        longitude:
+          type: number
+          format: double
+          example: 84.9644
+
+    Connector:
+      type: object
+      properties:
+        type:
+          $ref: '#/components/schemas/ConnectorType'
+        number:
+          type: integer
+          example: 1
+        status:
+          $ref: '#/components/schemas/ConnectorStatus'
+        useTime:
+          type: integer
+          description: Время использования коннектора в секундах
+          example: 2985
+        start:
+          type: string
+          format: date-time
+          nullable: true
+          description: Время начала зарядки
+        end:
+          type: string
+          format: date-time
+          nullable: true
+          description: Время завершения зарядки
+
+    ConnectorStatus:
+      type: string
+      enum:
+        - avaliable
+        - occupied
+      description: Состояние коннектора
+
+    ConnectorType:
+      type: string
+      enum:
+        - type2
+        - ccs1
+        - ccs2
+        - tesla
+        - j1772
+      description: Тип зарядного коннектора
+  
