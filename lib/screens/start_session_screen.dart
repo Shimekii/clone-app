@@ -1,5 +1,8 @@
+import 'package:evgo_clone/screens/booking_screen.dart';
 import 'package:evgo_clone/screens/charge_screen.dart';
 import 'package:evgo_clone/services/station_service.dart';
+import 'package:evgo_clone/styles/back_label.dart';
+import 'package:evgo_clone/styles/booking_button.dart';
 import 'package:evgo_clone/styles/connector_icon.dart';
 import 'package:evgo_clone/styles/styles.dart';
 import 'package:flutter/material.dart';
@@ -33,25 +36,7 @@ class _StartSessionScreen extends State<StartSessionScreen> {
             mainAxisAlignment: MainAxisAlignment.start,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  IconButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.arrow_back, size: 24),
-                  ),
-                  const Expanded(
-                    child: Text(
-                      "Начало сессии",
-                      overflow: TextOverflow.ellipsis,
-                      maxLines: 1,
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+              BackLabel(label: "Начало зарядки"),
 
               SizedBox(height: 24),
 
@@ -139,7 +124,24 @@ class _StartSessionScreen extends State<StartSessionScreen> {
                 },
                 isActive: connector.status == ConnectorStatus.avaliable ? true : false
               ),
-            )
+            ),
+
+            SizedBox(height: 12),
+
+            BookingButton(
+              label: "Забронировать",
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => BookingScreen(
+                      stationName: stationName,
+                      connector: connector.number
+                    ),
+                  ),
+                );
+              },
+            ),
 
 
             ],

@@ -22,6 +22,7 @@ class _ChargeScreen extends State<ChargeScreen> {
   late final DateTime _startedAt;
   late final Timer _durationTimer;
   int _elapsedSeconds = 0;
+  bool _showInfoMessage = true;
 
   @override
   void initState() {
@@ -171,37 +172,61 @@ class _ChargeScreen extends State<ChargeScreen> {
                       columnLineText("Энергия", "0.00 kWh"),
                       columnLineText("Длительность", "$_elapsedSeconds сек."),
                       columnLineText("Количество", "-"),
+                      columnLineText("Стоимость", "0.00 ₽"),
                     ],
                   ),
                 ),
               ),
 
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  color: Color(0xFFB2DFF4),
-                  borderRadius: BorderRadius.circular(5.0),
-                ),
-                child: Padding(
-                  padding: EdgeInsets.all(12.0),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    verticalDirection: VerticalDirection.down,
-                    spacing: 8,
+              if (_showInfoMessage)
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFB2DFF4),
+                    borderRadius: BorderRadius.circular(5.0),
+                  ),
+                  child: Stack(
                     children: [
-                      Icon(Icons.info, color: Color(0xFF0194DA), size: 24),
-                      Expanded(
-                        child: Text(
-                          "После завершения зарядки, пожалуйста, переместите свой автомобиль,"
-                          " чтобы дать возможность зарядить другие машины.",
-                          style: boldText(12),
+                      Padding(
+                        padding: const EdgeInsets.all(12.0),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          spacing: 8,
+                          children: [
+                            const Icon(
+                              Icons.info,
+                              color: Color(0xFF0194DA),
+                              size: 24,
+                            ),
+                            Expanded(
+                              child: Padding(
+                                padding: const EdgeInsets.only(right: 20),
+                                child: Text(
+                                  "После завершения зарядки, пожалуйста, переместите свой автомобиль, "
+                                  "чтобы дать возможность зарядить другие машины.",
+                                  style: boldText(12),
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      Icon(Icons.close, size: 24),
+                      Positioned(
+                        top: 0,
+                        right: 0,
+                        child: IconButton(
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(),
+                          icon: const Icon(Icons.close, size: 20),
+                          onPressed: () {
+                            setState(() {
+                              _showInfoMessage = false;
+                            });
+                          },
+                        ),
+                      ),
                     ],
                   ),
                 ),
-              ),
 
               // свайп
               Center(

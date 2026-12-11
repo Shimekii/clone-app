@@ -1,4 +1,5 @@
 import 'package:evgo_clone/services/station_service.dart';
+import 'package:evgo_clone/styles/back_label.dart';
 import 'package:flutter/material.dart';
 
 class SessionSummaryScreen extends StatefulWidget {
@@ -118,21 +119,7 @@ class _SessionSummaryScreen extends State<SessionSummaryScreen> {
             mainAxisAlignment: MainAxisAlignment.start,
             spacing: 12,
             children: [
-              Row(
-                children: [
-                  IconButton(
-                    padding: EdgeInsets.zero,
-                    onPressed: () {
-                      Navigator.popUntil(
-                        context,
-                        (route) => route.isFirst,
-                      );
-                    },
-                    icon: Icon(Icons.arrow_back, size: 24),
-                  ),
-                  Text("Сводка по сессии", style: boldText(24))
-                ],
-              ),
+              BackLabel(label: "Сводка по сессии"),
 
               Text(widget.stationName, style:boldText(22)),
 
